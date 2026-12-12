@@ -142,7 +142,7 @@ stylelint:
     # enabling webdev.
     - php $CI_PROJECT_DIR/vendor/bin/dr recipe:apply $CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type -n
     # ── Module install ──────────────────────────────────────────────────────
-    - php $CI_PROJECT_DIR/vendor/bin/dr ex:install webdev -n
+    - php $CI_PROJECT_DIR/vendor/bin/dr ex:install webdev --yes
     - php $CI_PROJECT_DIR/vendor/bin/dr cache:rebuild
     # ── Test accounts (cucumber.js worldParameters.users) ───────────────────
     # The suite never creates or deletes an account: the site build does.
