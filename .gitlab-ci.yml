@@ -129,27 +129,28 @@ stylelint:
     - export DRUPAL_EDITOR_PASS=$(php -r "echo bin2hex(random_bytes(12));")
     - export DRUPAL_AUTHENTICATED_PASS=$(php -r "echo bin2hex(random_bytes(12));")
     # ── Drupal site install ─────────────────────────────────────────────────
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT site:install standard
-        --db-url=$SIMPLETEST_DB
-        --account-name="$DRUPAL_ADMIN_USER"
-        --account-mail="$DRUPAL_ADMIN_MAIL"
-        --account-pass="$DRUPAL_ADMIN_PASS"
-        --site-name="Web Development Test"
-        -y
+    # Drush 15 gives its commands to Drupal's `dr`; take it whatever Drush the build resolved.
+    - composer --working-dir=$CI_PROJECT_DIR require --dev --update-with-all-dependencies --no-interaction --no-progress "drush/drush:^15@RC"
+    # `dr install` prints the password of the first account: keep it out of the log.
+    - set -o pipefail && php $CI_PROJECT_DIR/vendor/bin/dr install standard --site-name="Web Development Test" --password="$DRUPAL_ADMIN_PASS" -n | grep -v "^Password:"
+    # `dr install` names the first account admin; give it the suite's name.
+    - php $CI_PROJECT_DIR/vendor/bin/dr php:eval '$u = \Drupal\user\Entity\User::load(1); $u->setUsername(getenv("DRUPAL_ADMIN_USER")); $u->setEmail(getenv("DRUPAL_ADMIN_MAIL")); $u->save();'
     # ── Core content types ──────────────────────────────────────────────────
     # Drupal 11.4's `standard` profile no longer ships any content types
     # (no Article, no Basic page). The webdev test suite authors and edits
     # Basic pages, so apply the core recipe that creates the type before
     # enabling webdev.
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT recipe $CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type -y
+    - php $CI_PROJECT_DIR/vendor/bin/dr recipe:apply $CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type -n
     # ── Module install ──────────────────────────────────────────────────────
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT en webdev -y
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT cache:rebuild
+    - php $CI_PROJECT_DIR/vendor/bin/dr ex:install webdev -n
+    - php $CI_PROJECT_DIR/vendor/bin/dr cache:rebuild
     # ── Test accounts (cucumber.js worldParameters.users) ───────────────────
     # The suite never creates or deletes an account: the site build does.
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT user:create "$DRUPAL_EDITOR_USER" --mail="$DRUPAL_EDITOR_MAIL" --password="$DRUPAL_EDITOR_PASS"
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT user:role:add content_editor "$DRUPAL_EDITOR_USER"
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT user:create "$DRUPAL_AUTHENTICATED_USER" --mail="$DRUPAL_AUTHENTICATED_MAIL" --password="$DRUPAL_AUTHENTICATED_PASS"
+    - php $CI_PROJECT_DIR/vendor/bin/dr user:create "$DRUPAL_EDITOR_USER" --mail="$DRUPAL_EDITOR_MAIL" --password="$DRUPAL_EDITOR_PASS"
+    - php $CI_PROJECT_DIR/vendor/bin/dr user:role:add content_editor "$DRUPAL_EDITOR_USER"
+    - php $CI_PROJECT_DIR/vendor/bin/dr user:create "$DRUPAL_AUTHENTICATED_USER" --mail="$DRUPAL_AUTHENTICATED_MAIL" --password="$DRUPAL_AUTHENTICATED_PASS"
+    # `dr install` builds a SQLite site: Apache must own its database file.
+    - chown -R www-data:www-data $CI_PROJECT_DIR/$_WEB_ROOT/sites
     # ── Node.js 24 ──────────────────────────────────────────────────────────
     - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
     - apt-get install -y nodejs
@@ -182,3 +183,9 @@ webship-js-test:
     reports:
       junit: tests/reports/junit.xml
   allow_failure: false
+
+# Up to Drupal 11.4 the CI templates kept deprecations from failing a test; from
+# 11.5 they fail it. Keep the earlier behaviour.
+phpunit:
+  variables:
+    _PHPUNIT_EXTRA: "--suppress-deprecations"
