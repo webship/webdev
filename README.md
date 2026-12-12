@@ -36,3 +36,6 @@ default Display Builder profile and the Display Builder HTML text format.
 * [Display Builder](https://www.drupal.org/project/display_builder) : `^1.0@beta` **enabled**
   (with Entity view, Page layout, UI and Views)
 
+## Sponsor
+
+This project is free and open source. If it helps your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps the Webship projects working with every new Drupal release.
