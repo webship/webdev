@@ -12,7 +12,7 @@ Most needed contributed modules in Websites Development with Drupal.
 * [Smart Trim](https://www.drupal.org/project/smart_trim) : `~3.0` **enabled**
 * [Entity Queue](https://www.drupal.org/project/entityqueue) : `~1.0` **enabled**
 * [Inline Entity Form](https://www.drupal.org/project/inline_entity_form) : `~1.0` **enabled**
-* [Better Exposed Filters](https://www.drupal.org/project/better_exposed_filters) : `~6.0` **enabled**
+* [Better Exposed Filters](https://www.drupal.org/project/better_exposed_filters) : `~7.1.0 || ^8` **enabled**
 * [Shield](https://www.drupal.org/project/shield) : `~1.0`
 * [Devel](https://www.drupal.org/project/devel) : `~5.0`
 * [User Redirect](https://www.drupal.org/project/user_redirect) : `~2.0`
