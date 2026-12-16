@@ -168,3 +168,24 @@ When(/^(?:I |we )?fill in the "([^"]*)" field with "([^"]*)"$/, async function (
     await this.page.getByLabel(label, { exact: false }).first().fill(value);
   }, `Could not fill the "${label}" field`);
 });
+
+/**
+ * Open the edit form or the revisions of the node on the current page.
+ *
+ * The node ID comes from the page's shortlink (/node/N), so the step works on
+ * an aliased page and does not depend on the theme's local task links.
+ *
+ * Example #1: When I open the edit form of the content I am viewing
+ * Example #2: When I open the revisions of the content I am viewing
+ */
+When(/^(?:I |we )?open the (edit form|revisions) of the content I am viewing$/, async function (what) {
+  await attempt(async () => {
+    const href = await this.page.locator('head link[rel="shortlink"]').first().getAttribute('href');
+    const match = (href || this.page.url()).match(/\/node\/(\d+)/);
+    if (!match) {
+      throw new Error(`No node ID in the shortlink "${href}" or the URL ${this.page.url()}`);
+    }
+    const suffix = what === 'edit form' ? 'edit' : 'revisions';
+    await this.page.goto(`${this.parameters.launchUrl}/node/${match[1]}/${suffix}`);
+  }, `Could not open the ${what} of the content on this page`);
+});
