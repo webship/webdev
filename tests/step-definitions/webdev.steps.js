@@ -172,20 +172,29 @@ When(/^(?:I |we )?fill in the "([^"]*)" field with "([^"]*)"$/, async function (
 /**
  * Open the edit form or the revisions of the node on the current page.
  *
- * The node ID comes from the page's shortlink (/node/N), so the step works on
- * an aliased page and does not depend on the theme's local task links.
+ * The node ID comes from the page's shortlink or its /node/N/edit link, so
+ * the step works on an aliased page with any theme's local tasks.
  *
  * Example #1: When I open the edit form of the content I am viewing
  * Example #2: When I open the revisions of the content I am viewing
  */
 When(/^(?:I |we )?open the (edit form|revisions) of the content I am viewing$/, async function (what) {
   await attempt(async () => {
-    const href = await this.page.locator('head link[rel="shortlink"]').first().getAttribute('href');
-    const match = (href || this.page.url()).match(/\/node\/(\d+)/);
-    if (!match) {
-      throw new Error(`No node ID in the shortlink "${href}" or the URL ${this.page.url()}`);
+    const nid = await this.page.evaluate(() => {
+      const hrefs = [window.location.pathname];
+      document.querySelectorAll('link[rel="shortlink"], a[href*="/node/"]').forEach((el) => hrefs.push(el.getAttribute('href') || ''));
+      for (const href of hrefs) {
+        const match = href.match(/\/node\/(\d+)(?:\/edit)?(?:[?#].*)?$/);
+        if (match) {
+          return match[1];
+        }
+      }
+      return null;
+    });
+    if (!nid) {
+      throw new Error(`No node ID found on ${this.page.url()}`);
     }
     const suffix = what === 'edit form' ? 'edit' : 'revisions';
-    await this.page.goto(`${this.parameters.launchUrl}/node/${match[1]}/${suffix}`);
+    await this.page.goto(`${this.parameters.launchUrl}/node/${nid}/${suffix}`);
   }, `Could not open the ${what} of the content on this page`);
 });
