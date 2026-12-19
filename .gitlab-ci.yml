@@ -149,6 +149,9 @@ stylelint:
     - php $CI_PROJECT_DIR/vendor/bin/dr recipe:apply $CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type -n
     # ── Module install ──────────────────────────────────────────────────────
     - php $CI_PROJECT_DIR/vendor/bin/dr ex:install webdev --yes
+    # The default recipe is what the Webship site templates apply: prove it applies.
+    - php $CI_PROJECT_DIR/vendor/bin/dr recipe:apply $CI_PROJECT_DIR/$_WEB_ROOT/modules/custom/webdev/recipes/default -n
+    - php $CI_PROJECT_DIR/vendor/bin/dr config:get filter.format.display_builder_html format
     - php $CI_PROJECT_DIR/vendor/bin/dr cache:rebuild
     # ── Test accounts (cucumber.js worldParameters.users) ───────────────────
     # The suite never creates or deletes an account: the site build does.
