@@ -56,8 +56,8 @@ config:
     better_exposed_filters: '*'
     link_attributes: '*'
     token_filter: '*'
-    # Optional config is not installed by recipes: the default profile and the
-    # text format of Display Builder.
+    # Optional config is not installed by recipes: the default profile of
+    # Display Builder. Its text format, which Display Builder no longer ships
+    # since 1.0.0-beta11, comes from this recipe's config directory.
     display_builder:
       - display_builder.profile.default
-      - filter.format.display_builder_html
