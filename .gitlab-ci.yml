@@ -157,7 +157,9 @@ stylelint:
     # (no Article, no Basic page). The webdev test suite authors and edits
     # Basic pages, so apply the core recipe that creates the type before
     # enabling webdev.
-    - php $CI_PROJECT_DIR/vendor/bin/dr recipe:apply $CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type -n
+    # Drupal 12 core no longer ships the page_content_type recipe: apply the copy in
+    # tests/fixtures (the same Basic page, with a core Long text body) when core has none.
+    - R=$CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type; test -d $R || R=$CI_PROJECT_DIR/tests/fixtures/page_content_type; php $CI_PROJECT_DIR/vendor/bin/dr recipe:apply $R -n
     # ── Module install ──────────────────────────────────────────────────────
     - php $CI_PROJECT_DIR/vendor/bin/dr ex:install webdev --yes
     # The default recipe is what the Webship site templates apply: prove it applies.
