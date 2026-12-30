@@ -50,5 +50,24 @@
     "drupal/ui_icons": "^1.1 || ^2.0",
     "drupal/ui_skins": "^1.2",
     "drupal/display_builder": "^1.0@beta"
+  },
+  "require-dev": {
+    "cweagans/composer-patches": "^2",
+    "webship/patches": "~12.0"
+  },
+  "config": {
+    "allow-plugins": {
+      "cweagans/composer-patches": true,
+      "oomphinc/composer-installers-extender": false,
+      "webship/patches": true
+    }
+  },
+  "extra": {
+    "composer-patches": {
+      "allowed-dependency-patches": [
+        "webship/patches",
+        "webship/drupal-patches"
+      ]
+    }
   }
 }
